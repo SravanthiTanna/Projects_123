@@ -1,0 +1,52 @@
+from googletrans import Translator
+from gtts import gTTS
+from PIL import Image
+import pytesseract
+import os
+from google.colab import files
+from IPython.display import Audio, display
+def text_input():
+    text = input("Enter the text to translate (or '0' to exit): ")
+    return text
+def image_input():
+    print("Please upload an image (or type '0' to exit)...")
+    uploaded = files.upload()   
+    for filename in uploaded.keys():
+        img = Image.open(filename)
+        text = pytesseract.image_to_string(img)
+        print("Extracted text:", text.strip())
+        return text
+    return ""
+def translate_text(text, dest_lang):
+    translator = Translator()
+    try:
+        translated = translator.translate(text, dest=dest_lang)
+        print(f"\nOriginal Text: {text}")
+        print(f"Translated Text ({dest_lang}): {translated.text}")
+        tts = gTTS(translated.text, lang=dest_lang)
+        tts.save("output.mp3")
+        display(Audio("output.mp3"))
+    except Exception as e:
+        print(" Translation Error:", e)
+while True:
+    print("\nChoose input type:")
+    print("1. Text")
+    print("2. Image")
+    print("0. Exit")
+    choice = input("Enter choice (1/2/0): ")
+    if choice == "0":
+        print(" Translation session ended.")
+        break
+    if choice == "1":
+        text = text_input()
+        if text == "0":
+            print(" Translation session ended.")
+            break
+    elif choice == "2":
+        text = image_input()
+    else:
+        print("Invalid choice")
+        continue
+    if text.strip() and text != "0":
+        dest_lang = input("Enter destination language code (e.g., 'fr', 'es', 'hi'): ")
+        translate_text(text, dest_lang)
